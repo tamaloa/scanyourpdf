@@ -59,19 +59,42 @@ Example:
 ```
 ./scanned_pdf.sh scan.pdf
 ```
+This will create `scan_scanned.pdf` in the same directory.
 
 # Docker
 
-Run the script from a Docker container
+Run the script from a Docker container as a simple utility. First, build the image:
 
 ```
-docker-compose build
-docker-compose run --rm app ./scanned_pdf.sh -o output.pdf input.pdf
+docker build -t scanyourpdf .
 ```
 
-# Pending
-- Contact form for people to send any PDF that may have failed the conversion process to check
-- Make a `CONTRIBUTING.md` file for people to help
+Then use it from any directory by mounting your current directory:
 
-# Pull request
-- I think everything is working for people to start contributing. Any questions or comments please feel free to send me an email at hello@scanyourpdf.com
+```
+docker run --rm -u $(id -u):$(id -g) -v "$PWD:/app" scanyourpdf scanned_pdf.sh yourfile.pdf
+```
+
+This will create `yourfile_scanned.pdf` in your current directory with your user permissions.
+
+For convenience, add this shell function to your `.zshrc` (or `.bashrc`):
+
+```bash
+scanyourpdf() {
+	docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/app" scanyourpdf scanned_pdf.sh "$@"
+}
+```
+
+For zsh users, add this line right after the function to enable tab completion for PDF files:
+
+```bash
+compdef '_files -g "*.pdf"' scanyourpdf
+```
+
+Then simply use:
+
+```
+scanyourpdf document.pdf
+```
+
+Tab completion will now work for PDF files.

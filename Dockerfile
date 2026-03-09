@@ -6,8 +6,11 @@ RUN apt-get update && apt-get install -y ghostscript imagemagick
 
 RUN sed -i 's/rights="none" pattern="PDF"/rights="read|write" pattern="PDF"/' /etc/ImageMagick-6/policy.xml
 
+# Install the script to /usr/local/bin so it's available system-wide
+COPY scanned_pdf.sh /usr/local/bin/scanned_pdf.sh
+RUN chmod +x /usr/local/bin/scanned_pdf.sh
+
+# Set working directory where user files will be mounted
 WORKDIR /app
 
-COPY scanned_pdf.sh ./
-
-CMD ./scanned_pdf.sh
+CMD ["/usr/local/bin/scanned_pdf.sh"]

@@ -9,29 +9,32 @@ usage() {
   cat << EOF
 Usage: $0 file.pdf
 
+Outputs a scanned version as: filename_scanned.pdf
+
 OPTIONS:
    -h     Show this message
-   -o     Output File (default: document_flat.pdf)
 EOF
 }
 
-OUTPUT_FILE="document_flat.pdf"
-
-while getopts "o:h?" OPTION; do
+while getopts "h?" OPTION; do
   case $OPTION in
-    o) OUTPUT_FILE=$OPTARG;;
     h|?) usage; exit 1 ;;
   esac
 done
 
 shift $(($OPTIND - 1))
 INPUT_FILE=$1
-TMP_FILE=$(mktemp "/tmp/$(date +"%Y-%m-%d_%T_XXXXXX")")
 
 if [[ -z $1 ]]; then
   usage;
   exit 1
 fi
+
+# Generate output filename: input.pdf -> input_scanned.pdf
+BASENAME="${INPUT_FILE%.*}"
+EXTENSION="${INPUT_FILE##*.}"
+OUTPUT_FILE="${BASENAME}_scanned.${EXTENSION}"
+TMP_FILE=$(mktemp "/tmp/$(date +"%Y-%m-%d_%T_XXXXXX")")
 
 echo "Converting to image (2-3 seconds per page)"
 convert -density 150 "${INPUT_FILE}" -colorspace gray -linear-stretch 3.5%x10% -blur 0x0.5 -attenuate 0.25 +noise Gaussian "${TMP_FILE}"
