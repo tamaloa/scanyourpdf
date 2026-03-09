@@ -34,7 +34,7 @@ if [[ -z $1 ]]; then
 fi
 
 echo "Converting to image (2-3 seconds per page)"
-convert -density 150 "${INPUT_FILE}" -colorspace gray -linear-stretch 3.5%x10% -blur 0x0.5 -attenuate 0.25 +noise Gaussian  -rotate 1.0 "${TMP_FILE}"
+convert -density 150 "${INPUT_FILE}" -colorspace gray -linear-stretch 3.5%x10% -blur 0x0.5 -attenuate 0.25 +noise Gaussian "${TMP_FILE}"
 
 echo "Generating ${OUTPUT_FILE}"
 gs -dSAFER -dBATCH -dNOPAUSE -dNOCACHE -sDEVICE=pdfwrite -sColorConversionStrategy=LeaveColorUnchanged -dAutoFilterColorImages=true -dAutoFilterGrayImages=true -dDownsampleMonoImages=true -dDownsampleGrayImages=true -dDownsampleColorImages=true -sOutputFile="${OUTPUT_FILE}" "${TMP_FILE}"
